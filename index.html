@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertGate — Stop Paying Uninsured Subs | COI Tracking &amp; AP Payment Gate</title>
+  <meta name="description" content="Self-serve subcontractor COI tracking, automated ACORD-25 expiry chasing, QuickBooks/Xero AP payment holds, and direct insurance-producer forgery checks for small GCs, property managers, and freight brokers. $49-$199/mo, no sales demo required." />
+  <style>
+    :root {
+      --navy: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --crimson: #b91c1c;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 22px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--navy);
+      background: var(--white);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Owner Preview Bar (?preview=1) */
+    .preview-bar {
+      display: none;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-bottom: 1px solid #334155;
+    }
+    .preview-bar.visible { display: block; }
+    .preview-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preview-btn:hover { background: #475569; }
+    .preview-btn.active { background: var(--blue); border-color: #60a5fa; }
+
+    /* Nav */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      border: 1px solid var(--slate-700);
+    }
+    .brand-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-500);
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 4px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--slate-700);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--navy); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 18px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--slate-800); }
+    .btn-accent {
+      background: var(--blue);
+      color: var(--white);
+    }
+    .btn-accent:hover { background: var(--blue-dark); }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--slate-300);
+    }
+    .btn-secondary:hover { background: var(--slate-50); border-color: var(--slate-500); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+    .btn-block { width: 100%; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 44px;
+      background:
+        linear-gradient(180deg, var(--slate-50) 0%, var(--white) 100%);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-700);
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .dot-emerald {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+      display: inline-block;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: start;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+    }
+    .hero-sub {
+      margin: 0 0 26px;
+      font-size: 17px;
+      color: var(--slate-600);
+      max-width: 580px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--slate-600);
+    }
+    .trust-strip span::before {
+      content: "✓ ";
+      color: var(--emerald);
+      font-weight: 800;
+    }
+    .hero-callout {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .callout-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-500);
+      margin-bottom: 12px;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .metric-num {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .metric-num.red { color: var(--crimson); }
+    .metric-num.amber { color: var(--amber); }
+    .metric-num.green { color: var(--emerald); }
+    .metric-label {
+      font-size: 12px;
+      color: var(--slate-600);
+      margin-top: 3px;
+    }
+    .callout-foot {
+      font-size: 13px;
+      color: var(--slate-700);
+      border-top: 1px solid var(--slate-200);
+      padding-top: 12px;
+      margin: 0;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    section.alt {
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 30px;
+    }
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .section-desc {
+      margin: 0;
+      font-size: 16px;
+      color: var(--slate-600);
+    }
+
+    /* Interactive Demo Card */
+    .demo-shell {
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .demo-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+    }
+    .demo-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .demo-tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+    .demo-sync {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .demo-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .filter-tab {
+      appearance: none;
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      color: var(--slate-700);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-tab:hover { border-color: var(--slate-500); color: var(--navy); }
+    .filter-tab.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .table-wrap { overflow-x: auto; }
+    table.vendor-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13.5px;
+    }
+    table.vendor-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--slate-200);
+      background: var(--white);
+    }
+    table.vendor-table td {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: top;
+    }
+    table.vendor-table tr:last-child td { border-bottom: none; }
+    table.vendor-table tr.is-hidden { display: none; }
+    .vendor-name { font-weight: 700; color: var(--navy); }
+    .vendor-meta { font-size: 12px; color: var(--slate-500); margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge.green { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .badge.red { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+    .action-detail { font-size: 12.5px; color: var(--slate-700); margin-top: 5px; line-height: 1.4; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+
+    /* Cards Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+    }
+    .card-tag.red { background: var(--crimson-bg); color: var(--crimson); }
+    .card-tag.amber { background: var(--amber-bg); color: var(--amber); }
+    .card-tag.blue { background: var(--blue-soft); color: var(--blue); }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--slate-600);
+    }
+    .card ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--slate-700);
+    }
+    .card li { margin-bottom: 6px; }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .price-card.featured {
+      border: 2px solid var(--navy);
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .popular-pill {
+      position: absolute;
+      top: -12px;
+      left: 22px;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .price-tier { font-size: 18px; font-weight: 800; margin: 0 0 4px; }
+    .price-for { font-size: 13.5px; color: var(--slate-600); margin: 0 0 18px; min-height: 40px; }
+    .price-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .price-val {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .price-per { font-size: 14px; color: var(--slate-500); font-weight: 600; }
+    .price-founding {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-bottom: 18px;
+    }
+    .price-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      flex: 1;
+      font-size: 14px;
+      color: var(--slate-700);
+    }
+    .price-list li {
+      padding: 7px 0;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .price-list li::before {
+      content: "✓";
+      color: var(--emerald);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .pricing-footnote {
+      margin-top: 18px;
+      font-size: 13.5px;
+      color: var(--slate-600);
+      text-align: center;
+    }
+
+    /* Machine-Readable Summary & FAQ */
+    .summary-box {
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      font-size: 14.5px;
+      color: var(--slate-700);
+    }
+    .summary-box dl {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 8px 16px;
+      margin: 0;
+    }
+    .summary-box dt { font-weight: 700; color: var(--navy); }
+    .summary-box dd { margin: 0; }
+    details.faq {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 15px 18px;
+      margin-bottom: 10px;
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--navy);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.faq summary::after {
+      content: "+";
+      font-size: 18px;
+      color: var(--slate-500);
+      font-weight: 500;
+    }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p {
+      margin: 10px 0 0;
+      font-size: 14.5px;
+      color: var(--slate-600);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--slate-200);
+      padding: 28px 0;
+      font-size: 13px;
+      color: var(--slate-500);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-lg);
+      padding: 26px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      color: var(--slate-600);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: var(--slate-100); color: var(--navy); }
+    .modal-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal h3 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      padding-right: 32px;
+    }
+    .modal-sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--slate-600);
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .field select,
+    .field input[type="email"],
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--navy);
+      background: var(--white);
+    }
+    .field select:focus,
+    .field input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+    .form-error {
+      display: none;
+      background: var(--crimson-bg);
+      border: 1px solid var(--crimson-border);
+      color: var(--crimson);
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .form-error.visible { display: block; }
+    .success-state { display: none; text-align: left; }
+    .success-state.visible { display: block; }
+    .success-check {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-2, .pricing-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .summary-box dl { grid-template-columns: 1fr; gap: 2px; }
+      .summary-box dd { margin-bottom: 10px; }
+      .price-for { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle owner-only toolbar shown only when ?preview=1 is in the URL -->
+  <div id="previewBar" class="preview-bar" role="region" aria-label="Owner preview controls">
+    <div class="container preview-bar-inner">
+      <div>
+        <strong>Preview Mode</strong> · Active Pricing: <span id="previewVariantLabel">Variant A ($49/$99/$199)</span>
+        · Saved Local Leads: <span id="previewLeadCount">0</span>
+      </div>
+      <div class="preview-actions">
+        <button type="button" class="preview-btn" id="btnSwitchA">Variant A ($49/$99/$199)</button>
+        <button type="button" class="preview-btn" id="btnSwitchB">Variant B ($79/$149/$249)</button>
+        <button type="button" class="preview-btn" id="btnExportLeads">Export Leads JSON</button>
+        <button type="button" class="preview-btn" id="btnClearLeads">Clear Local</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">CG</span>
+        <span>CertGate</span>
+        <span class="brand-note">Early Access</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#demo">Live View</a>
+        <a href="#why">Why Others Break</a>
+        <a href="#features">Capabilities</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <button type="button" class="btn btn-primary btn-sm" data-open-modal="Hero Nav">Lock 50% Founding Rate</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot-emerald"></span> Self-Serve COI Compliance · No Sales Demo Gate</div>
+          <h1>Stop Paying Uninsured Subs — Without Enterprise COI Pricing or Portal Fatigue</h1>
+          <p class="hero-sub">
+            Catch expired Workers' Comp policies before your next QuickBooks or Xero bill run, chase renewals automatically without making subcontractors create logins, and flag forged ACORD-25 PDFs before a claim or annual audit hits you with a five-figure back-charge.
+          </p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-accent" data-open-modal="Hero Primary">Lock 50% Founding Rate</button>
+            <a href="#demo" class="btn btn-secondary">See Live Demo View</a>
+          </div>
+          <div class="trust-strip">
+            <span>Month-to-month, cancel anytime</span>
+            <span>Zero-login sub uploads</span>
+            <span>30-day money-back guarantee</span>
+            <span>ACORD-25 + W-9 + Licenses</span>
+          </div>
+        </div>
+
+        <aside class="hero-callout" aria-label="Sample risk snapshot">
+          <div class="callout-title">Sample Weekly Compliance Snapshot · 42 Active Subs</div>
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="metric-num red">2 Blocked</div>
+              <div class="metric-label">Expired WC / Fraud flag held before AP bill pay</div>
+            </div>
+            <div class="metric">
+              <div class="metric-num amber">5 Chasing</div>
+              <div class="metric-label">Expiring in &lt;14 days · auto SMS/email running</div>
+            </div>
+            <div class="metric">
+              <div class="metric-num green">35 Verified</div>
+              <div class="metric-label">GL, WC, AI endorsement &amp; agency checked</div>
+            </div>
+            <div class="metric">
+              <div class="metric-num">~5 sec</div>
+              <div class="metric-label">ACORD-25 PDF parsed, no multi-day queue</div>
+            </div>
+          </div>
+          <p class="callout-foot">
+            <strong>Built for real-world ops:</strong> General contractors (15–150 subs), property managers, GC accounting/AP teams, and freight brokers — priced transparently instead of hidden behind enterprise demos.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Interactive Product Proof Mockup -->
+    <section id="demo">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Interactive Preview</div>
+          <h2>One Compliance Board Connected Straight to Bill Pay</h2>
+          <p class="section-desc">
+            Filter the sample vendor roster below to see how CertGate separates verified subs, auto-chased renewals, QuickBooks/Xero payment holds, and tampered ACORD-25 alerts.
+          </p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-topbar">
+            <div class="demo-title">
+              CertGate Compliance Console
+              <span class="demo-tag">Sample Data</span>
+            </div>
+            <div class="demo-sync">QBO / Xero Sync: Active · Last scan 4 min ago</div>
+          </div>
+
+          <div class="demo-filters" role="tablist" aria-label="Filter compliance rows">
+            <button type="button" class="filter-tab active" data-filter="all">All (4)</button>
+            <button type="button" class="filter-tab" data-filter="hold">AP Hold / Blocked (1)</button>
+            <button type="button" class="filter-tab" data-filter="fraud">Fraud Alert (1)</button>
+            <button type="button" class="filter-tab" data-filter="expiring">Expiring &lt;14d (1)</button>
+            <button type="button" class="filter-tab" data-filter="verified">Verified (1)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="vendor-table">
+              <thead>
+                <tr>
+                  <th>Subcontractor / Carrier</th>
+                  <th>Coverage &amp; Docs</th>
+                  <th>Status</th>
+                  <th>Automated Action &amp; Audit Note</th>
+                </tr>
+              </thead>
+              <tbody id="vendorRows">
+                <tr data-status="verified">
+                  <td>
+                    <div class="vendor-name">Apex Concrete LLC</div>
+                    <div class="vendor-meta">Trade: Concrete · GC Sub · $18,400 open bill</div>
+                  </td>
+                  <td>
+                    <div>GL $2M/$4M · WC Statutory</div>
+                    <div class="vendor-meta">Additional Insured + Waiver · W-9 &amp; License OK</div>
+                  </td>
+                  <td><span class="badge green">● Verified</span></td>
+                  <td>
+                    <div><strong>Eligible for payment</strong></div>
+                    <div class="action-detail">Producer verified via agency domain (<span class="mono">@midwestins.com</span>) · PDF intact · WC renews in 148 days.</div>
+                  </td>
+                </tr>
+                <tr data-status="expiring">
+                  <td>
+                    <div class="vendor-name">Redline Electrical Co.</div>
+                    <div class="vendor-meta">Trade: Electrical · GC Sub · $9,250 scheduled</div>
+                  </td>
+                  <td>
+                    <div>GL OK · <strong>WC expires in 6 days</strong></div>
+                    <div class="vendor-meta">State License OK · OSHA-10 on file</div>
+                  </td>
+                  <td><span class="badge amber">▲ Expiring &lt;14d</span></td>
+                  <td>
+                    <div><strong>Day-7 SMS + Email chaser sent</strong></div>
+                    <div class="action-detail">Zero-login magic upload link sent to sub &amp; broker. Auto-escalation to AP hold triggers in 6 days if unrenewed.</div>
+                  </td>
+                </tr>
+                <tr data-status="hold">
+                  <td>
+                    <div class="vendor-name">Summit Framing Inc.</div>
+                    <div class="vendor-meta">Trade: Framing · GC Sub · $14,800 pending bill</div>
+                  </td>
+                  <td>
+                    <div>GL OK · <strong>WC EXPIRED 3 days ago</strong></div>
+                    <div class="vendor-meta">Last renewal reminder opened, no upload</div>
+                  </td>
+                  <td><span class="badge red">■ AP Hold / Blocked</span></td>
+                  <td>
+                    <div><strong>QBO Bill Hold Active</strong></div>
+                    <div class="action-detail">Flagged in QuickBooks Online AP queue before check run. Paying this sub uninsured risks an estimated ~$3,200+ WC audit back-charge.</div>
+                  </td>
+                </tr>
+                <tr data-status="fraud">
+                  <td>
+                    <div class="vendor-name">Vanguard Freight LLC</div>
+                    <div class="vendor-meta">Carrier · MC-1184290 · Load #4821</div>
+                  </td>
+                  <td>
+                    <div>Cargo $100K · Auto $1M (Unverified)</div>
+                    <div class="vendor-meta">ACORD-25 received via email forward</div>
+                  </td>
+                  <td><span class="badge red">⚠ Fraud Alert</span></td>
+                  <td>
+                    <div><strong>Dispatch Blocked · Agency Check Sent</strong></div>
+                    <div class="action-detail">Flagged: Gmail producer address + edited PDF metadata (<span class="mono">Acrobat Pro text layer</span>). 1-click verification sent straight to listed agency.</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Existing Approaches Break -->
+    <section id="why" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">The Gap</div>
+          <h2>Why Existing COI Approaches Fail Small &amp; Midsize Ops</h2>
+          <p class="section-desc">
+            Every option today leaves you picking between manual risk, bloated enterprise contracts, or trackers that miss mid-term lapses and forged PDFs.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag amber">Spreadsheets &amp; Drive</span>
+            <h3>Pull Systems Fail Silently</h3>
+            <p>
+              A Google Sheet or folder only works the day somebody remembers to open it. One busy week is all it takes for a sub to step on site with lapsed Workers' Comp — and you discover it during the claim or annual audit.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag red">Enterprise COI Platforms</span>
+            <h3>Sales-Gated &amp; Overbuilt</h3>
+            <p>
+              Tools like myCOI, TrustLayer, Jones, and Billy hide pricing behind sales calls, run $200–$400+/mo or steep per-vendor annual minimums, take days for manual reviews, and force small subs into yet another portal login.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag red">Expiry-Only Trackers</span>
+            <h3>Blind to Lapses &amp; Forgeries</h3>
+            <p>
+              Lightweight trackers like HoundDog or ContractSafe only store expiration dates. They cannot catch edited PDF metadata, free-email producer addresses, or a sub whose policy was cancelled mid-job.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Core Capabilities -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Core Capabilities</div>
+          <h2>Built Around the Four Failure Points Contractors Actually Mention</h2>
+          <p class="section-desc">
+            No bloated ERP suite. Just the compliance checks, chasers, and AP guardrails that stop uninsured payouts and audit scrambles.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag blue">01 · Accounting Guardrail</span>
+            <h3>QuickBooks Online &amp; Xero AP Payment Gate</h3>
+            <p>
+              Sync vendor status straight into your bill-pay workflow so accounting gets an unmistakable hold alert before issuing a check or ACH to any sub with expired GL, Workers' Comp, or license paperwork.
+            </p>
+            <ul>
+              <li>Prevents accidental payouts to non-compliant subs</li>
+              <li>Daily Slack/email digest for AP &amp; project managers</li>
+              <li>Google Sheets &amp; CSV sync included on every tier</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="card-tag red">02 · Forgery &amp; Lapse Protection</span>
+            <h3>Direct Producer Verification &amp; Fraud Guard</h3>
+            <p>
+              Every uploaded ACORD-25 runs automated forensic and agency checks so altered PDFs and spoofed certificates get stopped before dispatch or mobilization.
+            </p>
+            <ul>
+              <li>Detects edited PDF metadata &amp; mismatched text layers</li>
+              <li>Flags free-mail producer domains (Gmail, Yahoo, Outlook)</li>
+              <li>Validates NAIC carrier numbers + sends 1-click agency verify</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="card-tag blue">03 · Zero Portal Fatigue</span>
+            <h3>Zero-Login Sub Upload &amp; Relentless Auto-Chase</h3>
+            <p>
+              Subcontractors never create an account or remember a password. They reply by email forward or tap a 1-time SMS/email magic link — AI parses the document in about 5 seconds.
+            </p>
+            <ul>
+              <li>Extracts GL, WC, Auto, Umbrella limits &amp; policy dates</li>
+              <li>Checks Additional Insured &amp; Waiver of Subrogation wording</li>
+              <li>Tracks W-9s, state licenses &amp; OSHA certs alongside COIs</li>
+              <li>Automated 30 / 14 / 7 / 1-day renewal reminders</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="card-tag blue">04 · Audit Readiness</span>
+            <h3>10-Second Audit-Ready Compliance Packet</h3>
+            <p>
+              Stop spending two days digging through inboxes when your insurance auditor, lender, or county inspector asks for proof of coverage across last year's active subcontractors.
+            </p>
+            <ul>
+              <li>1-click ZIP bundle grouped by vendor &amp; policy year</li>
+              <li>Timestamped verification &amp; chaser ledger PDF</li>
+              <li>Instant gap report showing any historical coverage window</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent Self-Serve Pricing -->
+    <section id="pricing" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Transparent Pricing</div>
+          <h2>Self-Serve Flat Monthly Pricing. Zero Free Tier. Zero Demo Wall.</h2>
+          <p class="section-desc">
+            No "book a 45-minute call for a quote." Founding batch customers lock 50% off for life while we onboard directly with you.
+          </p>
+        </div>
+
+        <div class="pricing-grid" id="pricingGrid">
+          <div class="price-card">
+            <h3 class="price-tier">Starter</h3>
+            <p class="price-for">Small GCs, specialty trades &amp; landlords managing up to 30 active vendors.</p>
+            <div class="price-amount">
+              <span class="price-val" data-price-key="starter">$49</span>
+              <span class="price-per">/mo</span>
+            </div>
+            <div class="price-founding" data-founding-key="starter">Founding lock: $24.50/mo for life</div>
+            <ul class="price-list">
+              <li>Up to 30 active subs / vendors</li>
+              <li>Zero-login magic-link &amp; email upload</li>
+              <li>5-second AI ACORD-25 extraction</li>
+              <li>Automated 30/14/7/1-day expiry chaser</li>
+              <li>W-9, license &amp; OSHA cert tracking</li>
+              <li>Google Sheets &amp; CSV audit export</li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-block" data-plan="Starter" data-open-modal="Pricing - Starter">Reserve Starter Spot</button>
+          </div>
+
+          <div class="price-card featured">
+            <span class="popular-pill">Most Popular</span>
+            <h3 class="price-tier">Growth</h3>
+            <p class="price-for">Growing GCs, AP teams &amp; freight brokers needing payment holds &amp; fraud checks.</p>
+            <div class="price-amount">
+              <span class="price-val" data-price-key="growth">$99</span>
+              <span class="price-per">/mo</span>
+            </div>
+            <div class="price-founding" data-founding-key="growth">Founding lock: $49.50/mo for life</div>
+            <ul class="price-list">
+              <li>Up to 100 active subs / carriers</li>
+              <li><strong>QuickBooks Online &amp; Xero AP Payment Gate</strong></li>
+              <li><strong>PDF forgery check &amp; direct agency verify</strong></li>
+              <li>SMS + email renewal escalation sequences</li>
+              <li>Additional Insured &amp; Waiver clause checks</li>
+              <li>1-click annual WC/GL audit packet ZIP</li>
+            </ul>
+            <button type="button" class="btn btn-accent btn-block" data-plan="Growth" data-open-modal="Pricing - Growth">Lock 50% Founding Rate</button>
+          </div>
+
+          <div class="price-card">
+            <h3 class="price-tier">Multi-Entity</h3>
+            <p class="price-for">Multi-property CRE operators, regional GCs &amp; multi-lane brokerages.</p>
+            <div class="price-amount">
+              <span class="price-val" data-price-key="multi">$199</span>
+              <span class="price-per">/mo</span>
+            </div>
+            <div class="price-founding" data-founding-key="multi">Founding lock: $99.50/mo for life</div>
+            <ul class="price-list">
+              <li>Up to 300 active vendors / carriers</li>
+              <li>Multiple entities &amp; custom rule templates</li>
+              <li>Freight (MC/DOT + Cargo) &amp; PM rule packs</li>
+              <li>Unlimited team seats (PM, AP, Ops)</li>
+              <li>Priority audit &amp; onboarding assistance</li>
+              <li>Exportable compliance API &amp; webhooks</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block" data-plan="Multi-Entity" data-open-modal="Pricing - Multi-Entity">Reserve Multi-Entity Spot</button>
+          </div>
+        </div>
+
+        <p class="pricing-footnote">
+          Cancel anytime · No annual lock-in required · 30-day money-back guarantee · One caught Workers' Comp gap typically pays for 2–5 years of CertGate.
+        </p>
+      </div>
+    </section>
+
+    <!-- Plain-Language Offer Summary & FAQ (LLM / Buyer Clarity) -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Straight Answers</div>
+          <h2>Plain-Language Offer Summary &amp; FAQ</h2>
+          <p class="section-desc">
+            Everything included, who it fits, and what it costs — no hidden add-ons or surprise per-vendor fees.
+          </p>
+        </div>
+
+        <div class="summary-box">
+          <dl>
+            <dt>Product</dt>
+            <dd>CertGate — self-serve subcontractor, vendor, and carrier Certificate of Insurance (COI) compliance platform.</dd>
+            <dt>Who it is for</dt>
+            <dd>US general contractors (15–150 active subs), GC accounting/AP managers, small property managers, and freight brokers.</dd>
+            <dt>Core outcome</dt>
+            <dd>Prevent uninsured payouts, catch forged ACORD-25 PDFs and expiring Workers' Comp policies automatically, and generate audit-ready packets in 10 seconds.</dd>
+            <dt>What is included</dt>
+            <dd>Zero-login magic-link &amp; email-forward upload, ~5s AI ACORD-25 extraction, automated 30/14/7/1-day email/SMS chasing, W-9/license/OSHA tracking, QuickBooks/Xero AP payment holds, direct producer verification, and 1-click audit ZIP export.</dd>
+            <dt>Pricing &amp; terms</dt>
+            <dd><span id="summaryPriceRange">$49 / $99 / $199 per month</span> (zero free tier). Founding batch members lock 50% off for life. Month-to-month, cancel anytime, 30-day money-back guarantee.</dd>
+          </dl>
+        </div>
+
+        <details class="faq" open>
+          <summary>Do my subcontractors or carriers have to create an account?</summary>
+          <p>No. Portal fatigue is the #1 reason subs ignore compliance emails. With CertGate, they simply forward their PDF or click a 1-time magic upload link from email or SMS — no username, no password, no app download.</p>
+        </details>
+
+        <details class="faq">
+          <summary>How do you catch forged COIs and mid-term cancellations?</summary>
+          <p>Every uploaded ACORD-25 PDF is scanned for metadata tampering, suspicious text-layer edits, free-email producer domains (like Gmail or Yahoo), and valid NAIC carrier numbers. On Growth and Multi-Entity tiers, CertGate also triggers a 1-click direct verification email straight to the listed insurance agency so you do not have to play detective.</p>
+        </details>
+
+        <details class="faq">
+          <summary>How is this different from myCOI, Billy, TrustLayer, or HoundDog?</summary>
+          <p>Enterprise tools like myCOI, TrustLayer, and Jones hide pricing behind sales demos and run $200–$400+/mo or steep annual per-vendor fees. Lightweight trackers like HoundDog and ContractSafe focus on expiry dates without combining PDF forgery checks, direct agency verification, and QuickBooks/Xero AP payment holds in one transparent self-serve plan.</p>
+        </details>
+
+        <details class="faq">
+          <summary>How does the 50% founding rate work?</summary>
+          <p>We are onboarding our next founding batch in small cohorts to calibrate QuickBooks/Xero hold rules, freight checks, and ACORD-25 templates directly with real operators. Clicking Reserve opens 5 quick qualifying questions — no credit card is charged today, and qualified teams keep 50% off the public rate for life.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>CertGate</strong> · Self-Serve COI Compliance &amp; AP Payment Gate</div>
+      <div>No card required to reserve founding access · Transparent pricing · Built for SMB ops teams</div>
+    </div>
+  </footer>
+
+  <!-- Founding Batch Qualifying Modal -->
+  <div id="qualifyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal">
+      <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close modal">&times;</button>
+
+      <div id="modalFormWrap">
+        <span class="modal-badge">Founding Batch · 50% Off for Life</span>
+        <h3 id="modalHeading">Reserve Your Founding Spot</h3>
+        <p class="modal-sub">
+          We are onboarding our next founding cohort right now (<span id="selectedPlanLabel">Growth — $99/mo</span>, locked at 50% off). No card charged today — answer 5 quick questions so we prioritize your exact setup:
+        </p>
+
+        <div id="formError" class="form-error" role="alert"></div>
+
+        <form id="qualifyForm" novalidate>
+          <div class="field">
+            <label for="qRole">1. Which best describes your role / business?</label>
+            <select id="qRole" name="role" required>
+              <option value="">Select your vertical…</option>
+              <option value="General Contractor">General Contractor (GC)</option>
+              <option value="Property Manager / CRE">Property Manager / Commercial Real Estate</option>
+              <option value="Freight Broker / Logistics">Freight Broker / Logistics</option>
+              <option value="GC Accounting / AP">GC Accounting / Accounts Payable</option>
+              <option value="Specialty Trade / Other">Specialty Trade / Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qVolume">2. Active subcontractors, vendors, or carriers tracked?</label>
+            <select id="qVolume" name="vendor_volume" required>
+              <option value="">Select count…</option>
+              <option value="Under 15">Under 15</option>
+              <option value="15-50">15 – 50</option>
+              <option value="51-150">51 – 150</option>
+              <option value="150+">150+</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qCurrent">3. How do you track COIs today?</label>
+            <select id="qCurrent" name="current_system" required>
+              <option value="">Select current workflow…</option>
+              <option value="Excel / Google Sheets">Excel / Google Sheets</option>
+              <option value="Procore / JobTread / AppFolio">Procore / JobTread / AppFolio</option>
+              <option value="COI tool (myCOI / Billy / HoundDog / etc.)">Dedicated COI tool (myCOI / Billy / HoundDog / etc.)</option>
+              <option value="Email folders / physical binder">Email folders / physical binder</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qRisk">4. #1 risk or headache you want gone first?</label>
+            <select id="qRisk" name="top_risk" required>
+              <option value="">Select top priority…</option>
+              <option value="Annual Workers Comp audit bill">Annual Workers' Comp / GL audit surprise bill</option>
+              <option value="Paying an expired sub in QBO/Xero">Paying an expired sub in QuickBooks / Xero</option>
+              <option value="Forged COIs / mid-term cancellations">Forged COIs / mid-term policy cancellations</option>
+              <option value="Chasing renewals by hand">Hours spent chasing renewals by hand</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="qEmail">5. Work email (to claim your 50% founding invite)</label>
+            <input type="email" id="qEmail" name="work_email" placeholder="you@company.com" required />
+          </div>
+
+          <div class="field">
+            <label for="qWtp">Optional: What monthly price feels like a no-brainer for your team?</label>
+            <input type="number" id="qWtp" name="fair_monthly_usd" min="0" step="1" placeholder="e.g., 79" />
+            <div class="field-hint">Helps us validate fair flat-tier pricing (USD/month).</div>
+          </div>
+
+          <button type="submit" class="btn btn-accent btn-block" id="btnSubmitForm">Claim Founding Invite &amp; Lock 50% Off</button>
+        </form>
+      </div>
+
+      <div id="modalSuccessWrap" class="success-state">
+        <div class="success-check">✓</div>
+        <h3>You are on the Founding Priority List</h3>
+        <p class="modal-sub" id="successCopy">
+          Got it — we saved your setup answers and reserved your 50% founding-rate spot. You will receive an onboarding note as soon as the next batch opens.
+        </p>
+        <button type="button" class="btn btn-primary btn-block" id="btnDoneModal">Back to Page</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Configured via config.js (window.CERTGATE_CONFIG.formEndpoint)
+      var FORM_ENDPOINT = (window.CERTGATE_CONFIG && window.CERTGATE_CONFIG.formEndpoint) ? String(window.CERTGATE_CONFIG.formEndpoint).trim() : "";
+      var STORAGE_KEY = "certgate_founding_leads_v1";
+
+      var PRICING_VARIANTS = {
+        a: {
+          label: "Variant A ($49/$99/$199)",
+          summary: "$49 / $99 / $199 per month",
+          prices: { starter: 49, growth: 99, multi: 199 }
+        },
+        b: {
+          label: "Variant B ($79/$149/$249)",
+          summary: "$79 / $149 / $249 per month",
+          prices: { starter: 79, growth: 149, multi: 249 }
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var activeVariantKey = params.get("plan") === "b" ? "b" : "a";
+      var isPreview = params.get("preview") === "1";
+
+      var selectedPlanName = "Growth";
+      var selectedSourceCta = "Hero Primary";
+
+      function formatUsd(val) {
+        return Number.isInteger(val) ? "$" + val : "$" + val.toFixed(2);
+      }
+
+      function getLocalLeads() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveLocalLead(record) {
+        try {
+          var list = getLocalLeads();
+          list.push(record);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function updatePreviewUI() {
+        var bar = document.getElementById("previewBar");
+        if (!isPreview) return;
+        bar.classList.add("visible");
+        var v = PRICING_VARIANTS[activeVariantKey];
+        document.getElementById("previewVariantLabel").textContent = v.label;
+        document.getElementById("previewLeadCount").textContent = String(getLocalLeads().length);
+        document.getElementById("btnSwitchA").classList.toggle("active", activeVariantKey === "a");
+        document.getElementById("btnSwitchB").classList.toggle("active", activeVariantKey === "b");
+      }
+
+      function applyPricingVariant(key) {
+        activeVariantKey = PRICING_VARIANTS[key] ? key : "a";
+        var v = PRICING_VARIANTS[activeVariantKey];
+
+        ["starter", "growth", "multi"].forEach(function (tier) {
+          var full = v.prices[tier];
+          var half = full / 2;
+          var priceEl = document.querySelector('[data-price-key="' + tier + '"]');
+          var foundingEl = document.querySelector('[data-founding-key="' + tier + '"]');
+          if (priceEl) priceEl.textContent = "$" + full;
+          if (foundingEl) foundingEl.textContent = "Founding lock: " + formatUsd(half) + "/mo for life";
+        });
+
+        var summaryEl = document.getElementById("summaryPriceRange");
+        if (summaryEl) summaryEl.textContent = v.summary;
+        updateSelectedPlanLabel();
+        updatePreviewUI();
+      }
+
+      function getSelectedPlanPrice() {
+        var v = PRICING_VARIANTS[activeVariantKey];
+        var key = selectedPlanName.toLowerCase();
+        if (key === "starter") return v.prices.starter;
+        if (key === "multi-entity" || key === "multi") return v.prices.multi;
+        return v.prices.growth;
+      }
+
+      function updateSelectedPlanLabel() {
+        var el = document.getElementById("selectedPlanLabel");
+        if (el) {
+          el.textContent = selectedPlanName + " — $" + getSelectedPlanPrice() + "/mo";
+        }
+      }
+
+      // Vendor compliance table filter tabs
+      var filterTabs = document.querySelectorAll(".filter-tab");
+      var vendorRows = document.querySelectorAll("#vendorRows tr");
+      filterTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var filter = tab.getAttribute("data-filter");
+          filterTabs.forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          vendorRows.forEach(function (row) {
+            var status = row.getAttribute("data-status");
+            row.classList.toggle("is-hidden", filter !== "all" && status !== filter);
+          });
+        });
+      });
+
+      // Modal controls
+      var modal = document.getElementById("qualifyModal");
+      var formWrap = document.getElementById("modalFormWrap");
+      var successWrap = document.getElementById("modalSuccessWrap");
+      var formError = document.getElementById("formError");
+      var qualifyForm = document.getElementById("qualifyForm");
+
+      function openModal(planName, sourceCta) {
+        selectedPlanName = planName || "Growth";
+        selectedSourceCta = sourceCta || "CTA";
+        updateSelectedPlanLabel();
+        formError.classList.remove("visible");
+        formError.textContent = "";
+        formWrap.style.display = "block";
+        successWrap.classList.remove("visible");
+        modal.classList.add("open");
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var plan = btn.getAttribute("data-plan") || "Growth";
+          var cta = btn.getAttribute("data-open-modal") || "CTA";
+          openModal(plan, cta);
+        });
+      });
+
+      document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+      document.getElementById("btnDoneModal").addEventListener("click", closeModal);
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+
+      // Preview bar actions
+      document.getElementById("btnSwitchA").addEventListener("click", function () { applyPricingVariant("a"); });
+      document.getElementById("btnSwitchB").addEventListener("click", function () { applyPricingVariant("b"); });
+      document.getElementById("btnExportLeads").addEventListener("click", function () {
+        var leads = getLocalLeads();
+        var blob = new Blob([JSON.stringify(leads, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "certgate-local-leads.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById("btnClearLeads").addEventListener("click", function () {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+        updatePreviewUI();
+      });
+
+      function showError(msg) {
+        formError.textContent = msg;
+        formError.classList.add("visible");
+      }
+
+      // Form submit (Formspree/webhook OR clean localStorage fallback)
+      qualifyForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        formError.classList.remove("visible");
+
+        var role = document.getElementById("qRole").value.trim();
+        var vendorVolume = document.getElementById("qVolume").value.trim();
+        var currentSystem = document.getElementById("qCurrent").value.trim();
+        var topRisk = document.getElementById("qRisk").value.trim();
+        var workEmail = document.getElementById("qEmail").value.trim();
+        var fairPriceRaw = document.getElementById("qWtp").value.trim();
+
+        if (!role || !vendorVolume || !currentSystem || !topRisk || !workEmail || workEmail.indexOf("@") === -1) {
+          showError("Please answer questions 1-5 with a valid work email to reserve your founding spot.");
+          return;
+        }
+
+        var payload = {
+          submitted_at: new Date().toISOString(),
+          pricing_variant: activeVariantKey.toUpperCase(),
+          pricing_variant_label: PRICING_VARIANTS[activeVariantKey].label,
+          selected_plan: selectedPlanName,
+          selected_plan_price_usd: getSelectedPlanPrice(),
+          source_cta: selectedSourceCta,
+          role: role,
+          vendor_volume: vendorVolume,
+          current_system: currentSystem,
+          top_risk: topRisk,
+          work_email: workEmail,
+          fair_monthly_usd: fairPriceRaw ? Number(fairPriceRaw) : null,
+          page_url: window.location.href
+        };
+
+        var submitBtn = document.getElementById("btnSubmitForm");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Reserving…";
+
+        function completeSuccess(isLocalFallback) {
+          saveLocalLead(payload);
+          updatePreviewUI();
+          var successCopy = document.getElementById("successCopy");
+          if (isLocalFallback && isPreview) {
+            successCopy.textContent =
+              "Saved locally in preview mode (config.js formEndpoint is not configured yet). Plan clicked: " +
+              payload.selected_plan + " ($" + payload.selected_plan_price_usd + "/mo, Variant " +
+              payload.pricing_variant + "). Use Export Leads JSON in the preview bar to download test submissions.";
+          } else {
+            successCopy.textContent =
+              "Got it — we saved your answers for " + payload.work_email + " and reserved your 50% founding lock on " +
+              payload.selected_plan + " (" + formatUsd(payload.selected_plan_price_usd / 2) + "/mo). We will email you when the next batch opens.";
+          }
+          qualifyForm.reset();
+          formWrap.style.display = "none";
+          successWrap.classList.add("visible");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Claim Founding Invite & Lock 50% Off";
+        }
+
+        if (!FORM_ENDPOINT) {
+          completeSuccess(true);
+          return;
+        }
+
+        fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error("Submission failed (" + resp.status + ")");
+            completeSuccess(false);
+          })
+          .catch(function () {
+            showError("Could not submit right now. Please check your connection and try again.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Claim Founding Invite & Lock 50% Off";
+          });
+      });
+
+      // Init
+      applyPricingVariant(activeVariantKey);
+    })();
+  </script>
+</body>
+</html>
